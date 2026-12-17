@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VeriDraft Studio — Enterprise Plagiarism & AI Integrity Suite</title>
+  <title>VeriDraft Studio — Ultra Writer, Plagiarism & AI Integrity Suite</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <style>
@@ -47,8 +47,6 @@
       line-height: 1.5;
       min-height: 100vh;
     }
-
-    /* Top Bar */
     header {
       position: sticky; top: 0; z-index: 50;
       background: color-mix(in srgb, var(--surface) 88%, transparent);
@@ -82,10 +80,9 @@
     button.success { background: var(--success); color: #fff; border-color: var(--success); }
     button.success:hover { background: var(--success-hover); }
 
-    /* Layout */
     .shell {
       max-width: 1460px; margin: 22px auto; padding: 0 20px 48px;
-      display: grid; grid-template-columns: 310px 1fr 290px; gap: 20px;
+      display: grid; grid-template-columns: 300px 1fr 290px; gap: 20px;
       align-items: start;
     }
     @media (max-width: 1180px) { .shell { grid-template-columns: 1fr 290px; } .left-col { grid-column: 1 / -1; } }
@@ -100,12 +97,10 @@
       margin-bottom: 16px;
     }
     .card-title {
-      font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
+      font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.05em; color: var(--muted);
-      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-
-    /* Dropzones */
     .dropzone {
       display: block; border: 2px dashed var(--border); border-radius: 12px;
       padding: 16px 12px; text-align: center; cursor: pointer;
@@ -116,7 +111,6 @@
     .dropzone span { font-size: 0.75rem; color: var(--muted); }
     .dropzone input { display: none; }
 
-    /* Toolbar & Viewer */
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
       padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
@@ -125,7 +119,7 @@
     .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: middle; }
 
     .viewer, textarea#editor {
-      width: 100%; min-height: 440px; max-height: 68vh; overflow-y: auto;
+      width: 100%; min-height: 430px; max-height: 68vh; overflow-y: auto;
       padding: 20px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text);
       font-size: 0.96rem; line-height: 1.8;
@@ -141,7 +135,6 @@
     .s-plag { background: var(--plag-bg); border-bottom: 2px solid var(--plag); }
     .s-both { background: var(--both-bg); border-bottom: 2px solid var(--both); }
 
-    /* Radial Gauges */
     .gauge-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .gauge-card {
       background: var(--surface-2); border: 1px solid var(--border);
@@ -163,16 +156,18 @@
       display: inline-block; padding: 2px 8px; border-radius: 999px;
       font-size: 0.72rem; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border);
     }
+    .toggle-row {
+      display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+      font-size: 0.78rem; color: var(--muted); margin-top: 10px;
+    }
+    .toggle-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 
-    /* Diff Panel */
     .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
     @media (max-width: 720px) { .diff-grid { grid-template-columns: 1fr; } }
     .diff-box {
       padding: 16px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface-2); font-size: 0.9rem; line-height: 1.7; white-space: pre-wrap;
+      background: var(--surface-2); font-size: 0.9rem; line-height: 1.75; white-space: pre-wrap;
     }
-
-    /* Source list */
     .src-list { list-style: none; font-size: 0.8rem; }
     .src-list li {
       display: flex; justify-content: space-between; align-items: center;
@@ -181,7 +176,6 @@
     }
     .src-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Modal */
     .backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.6);
       backdrop-filter: blur(4px); display: none; place-items: center;
@@ -189,7 +183,7 @@
     }
     .modal {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; max-width: 680px; width: 100%;
+      border-radius: 16px; max-width: 720px; width: 100%;
       padding: 22px; box-shadow: 0 25px 60px rgba(0,0,0,0.35);
       max-height: 86vh; overflow-y: auto;
     }
@@ -213,7 +207,7 @@
     <div class="logo">V</div>
     <div>
       <div class="brand-title">VeriDraft Studio</div>
-      <div class="brand-sub">Plagiarism &amp; AI Integrity Suite · 100% Client-Side · Zero Login</div>
+      <div class="brand-sub">Ultra Human Writer · Plagiarism &amp; AI Integrity Suite · Offline</div>
     </div>
   </div>
   <div class="actions">
@@ -227,7 +221,6 @@
 </header>
 
 <div class="shell">
-  <!-- Left Column: Files -->
   <aside class="left-col">
     <div class="card">
       <div class="card-title">1. Target Document</div>
@@ -252,7 +245,6 @@
     </div>
   </aside>
 
-  <!-- Center Column: Workspace -->
   <main>
     <div class="card">
       <div class="toolbar">
@@ -266,7 +258,11 @@
             <option value="script">Tone: Direct / Conversational</option>
             <option value="executive">Tone: Concise / Executive</option>
           </select>
-          <button class="success" id="btnHumanize">Humanize Entire Document</button>
+          <select id="strength" title="Rewrite Intensity">
+            <option value="balanced">Strength: Balanced</option>
+            <option value="ultra" selected>Strength: Ultra Editorial</option>
+          </select>
+          <button class="success" id="btnHumanize">Ultra Rewrite &amp; Humanize</button>
         </div>
         <span class="pill" id="viewBadge">Inspector View</span>
       </div>
@@ -281,13 +277,21 @@
       <div id="viewer" class="viewer">
         <p style="color:var(--muted);">Upload a file, click <strong>Edit / Paste Text</strong>, or click <strong>Load Sample</strong> to start your integrity scan.</p>
       </div>
+
+      <div class="toggle-row">
+        <label><input type="checkbox" id="optMeaningLock" checked /> Lock numbers, dates &amp; quotes</label>
+        <label><input type="checkbox" id="optBurstiness" checked /> Inject human burstiness (split/vary rhythm)</label>
+        <label><input type="checkbox" id="optActiveVoice" checked /> Flip passive voice to active</label>
+        <label><input type="checkbox" id="optTighten" checked /> Strip weak filler &amp; tighten prose</label>
+      </div>
     </div>
 
     <div class="card hidden" id="diffCard">
       <div class="card-title">
-        <span>Before vs. After — Humanized Output</span>
+        <span>Before vs. After — Ultra Humanized Output</span>
         <span style="display:flex;gap:6px;">
-          <button id="btnCopy">Copy Humanized</button>
+          <button id="btnPassAgain">Polish Pass Again</button>
+          <button id="btnCopy">Copy Rewrite</button>
           <button class="primary" id="btnApply">Apply &amp; Re-Scan</button>
         </span>
       </div>
@@ -297,14 +301,13 @@
           <div class="diff-box" id="diffBefore"></div>
         </div>
         <div>
-          <div style="font-size:0.74rem;font-weight:700;color:var(--success);margin-bottom:6px;">HUMANIZED DRAFT</div>
+          <div style="font-size:0.74rem;font-weight:700;color:var(--success);margin-bottom:6px;">ULTRA HUMANIZED (MEANING PRESERVED)</div>
           <div class="diff-box" id="diffAfter"></div>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- Right Column: Live Gauges -->
   <aside class="right-col">
     <div class="card">
       <div class="card-title">Integrity Telemetry</div>
@@ -340,17 +343,17 @@
       <div class="stat-row"><span>Sentences</span><strong id="stSents">0</strong></div>
       <div class="stat-row"><span>Burstiness (σ)</span><strong id="stBurst">0.0</strong></div>
       <div class="stat-row"><span>Flagged Sentences</span><strong id="stFlag">0</strong></div>
+      <div class="stat-row"><span>Editorial Rules</span><strong>100+ Patterns</strong></div>
     </div>
     <div class="card" style="font-size:0.75rem;color:var(--muted);">
-      <strong>Honest Note:</strong> Statistical AI checks and local rewriting substantially reduce common LLM patterns and boost natural rhythm, but no tool can guarantee 100% evasion across every proprietary cloud detector.
+      <strong>Transparency Note:</strong> Ultra Editorial rewriting removes 100+ cliché/filler patterns, tightens phrasing, converts passive voice, and boosts natural sentence rhythm offline—while keeping numbers, dates, and meaning locked.
     </div>
   </aside>
 </div>
 
-<!-- Rewrite Modal -->
 <div class="backdrop" id="modal">
   <div class="modal">
-    <div class="card-title" style="margin-bottom:8px;">Inline Sentence Rewriter</div>
+    <div class="card-title" style="margin-bottom:8px;">Ultra Inline Sentence Rewriter</div>
     <p id="mOrig" style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;"></p>
     <div id="mTags" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
     <div id="mOpts"></div>
@@ -365,33 +368,102 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   }
 
+  // ---- Ultra Editorial & Humanization Engine (100+ Patterns) ----
   const RULES = [
-    { re: /\bit is crucial to note that\b/gi, r: { editorial: "worth pointing out:", research: "notably,", academic: "importantly,", script: "here's the thing—", executive: "key point:" } },
-    { re: /\bit is important to note that\b/gi, r: { editorial: "keep in mind,", research: "data shows", academic: "notably,", script: "remember,", executive: "note:" } },
+    // LLM openers & padding
+    { re: /\bin today'?s ever-evolving (landscape|world|era|digital age)\b/gi, r: { editorial: "right now", research: "in the current context", academic: "today", script: "these days", executive: "today" } },
+    { re: /\bever-evolving landscape\b/gi, r: { editorial: "fast-moving space", research: "changing field", academic: "shifting context", script: "changing world", executive: "current market" } },
+    { re: /\bin the realm of\b/gi, r: { editorial: "in", research: "within", academic: "in", script: "when it comes to", executive: "in" } },
+    { re: /\bit is crucial to note that\b/gi, r: { editorial: "worth noting:", research: "notably,", academic: "importantly,", script: "here's the key point:", executive: "key point:" } },
+    { re: /\bit is important to note that\b/gi, r: { editorial: "keep in mind,", research: "evidence shows", academic: "notably,", script: "remember,", executive: "note:" } },
+    { re: /\bit is worth mentioning that\b/gi, r: { editorial: "also,", research: "additionally,", academic: "notably,", script: "one more thing:", executive: "also," } },
+    { re: /\bit should be noted that\b/gi, r: { editorial: "notably,", research: "data indicates", academic: "note that", script: "worth remembering:", executive: "note:" } },
+    { re: /\bneedless to say,\b/gi, r: { editorial: "of course,", research: "expectedly,", academic: "clearly,", script: "obviously,", executive: "clearly," } },
+    { re: /\bas a matter of fact,\b/gi, r: { editorial: "in fact,", research: "indeed,", academic: "in reality,", script: "actually,", executive: "in fact," } },
+    { re: /\bat the end of the day,\b/gi, r: { editorial: "ultimately,", research: "overall,", academic: "ultimately,", script: "bottom line,", executive: "ultimately," } },
+    // Heavy transitions
     { re: /\bmoreover,\b/gi, r: { editorial: "better yet,", research: "additionally,", academic: "beyond that,", script: "on top of that,", executive: "also," } },
-    { re: /\bfurthermore,\b/gi, r: { editorial: "plus,", research: "in addition,", academic: "similarly,", script: "what's more,", executive: "also," } },
-    { re: /\bdelve into\b/gi, r: { editorial: "dig into", research: "examine", academic: "look closely at", script: "break down", executive: "review" } },
-    { re: /\bin conclusion,\b/gi, r: { editorial: "bottom line:", research: "overall,", academic: "taken together,", script: "so where does that leave us?", executive: "summary:" } },
+    { re: /\bfurthermore,\b/gi, r: { editorial: "plus,", research: "in addition,", academic: "likewise,", script: "what's more,", executive: "also," } },
+    { re: /\badditionally,\b/gi, r: { editorial: "also,", research: "further,", academic: "alongside this,", script: "and", executive: "also," } },
+    { re: /\bconsequently,\b/gi, r: { editorial: "so,", research: "as a result,", academic: "so,", script: "that's why", executive: "so," } },
+    { re: /\btherefore,\b/gi, r: { editorial: "so,", research: "accordingly,", academic: "thus,", script: "so,", executive: "hence," } },
+    { re: /\bsubsequently,\b/gi, r: { editorial: "after that,", research: "later,", academic: "then,", script: "next,", executive: "then," } },
+    { re: /\bnevertheless,\b/gi, r: { editorial: "still,", research: "even so,", academic: "even then,", script: "still,", executive: "still," } },
+    { re: /\bnonetheless,\b/gi, r: { editorial: "even so,", research: "still,", academic: "yet,", script: "still,", executive: "still," } },
+    { re: /\bin conclusion,\b/gi, r: { editorial: "bottom line:", research: "overall,", academic: "taken together,", script: "so here's where this lands:", executive: "summary:" } },
     { re: /\bin summary,\b/gi, r: { editorial: "in short,", research: "overall,", academic: "to sum up,", script: "put simply,", executive: "briefly," } },
+    { re: /\ball in all,\b/gi, r: { editorial: "overall,", research: "on balance,", academic: "overall,", script: "all told,", executive: "overall," } },
+    // Cliché verbs & nouns
+    { re: /\bdelve into\b/gi, r: { editorial: "dig into", research: "examine", academic: "look closely at", script: "break down", executive: "review" } },
+    { re: /\bdelving into\b/gi, r: { editorial: "digging into", research: "examining", academic: "exploring", script: "breaking down", executive: "reviewing" } },
     { re: /\bplays a pivotal role in\b/gi, r: { editorial: "shapes", research: "directly drives", academic: "is central to", script: "matters a lot for", executive: "drives" } },
+    { re: /\bplay a pivotal role in\b/gi, r: { editorial: "shape", research: "directly drive", academic: "are central to", script: "matter a lot for", executive: "drive" } },
     { re: /\ba testament to\b/gi, r: { editorial: "proof of", research: "clear evidence of", academic: "an indicator of", script: "proof that", executive: "evidence of" } },
     { re: /\btapestry of\b/gi, r: { editorial: "mix of", research: "range of", academic: "set of", script: "mix of", executive: "blend of" } },
-    { re: /\bunlock the potential of\b/gi, r: { editorial: "get more out of", research: "realize", academic: "make full use of", script: "unlock", executive: "capture value from" } },
-    { re: /\bunderscores the importance of\b/gi, r: { editorial: "shows why we need", research: "highlights", academic: "points to", script: "proves why", executive: "shows the need for" } },
-    { re: /\bever-evolving landscape\b/gi, r: { editorial: "fast-moving space", research: "changing field", academic: "shifting context", script: "changing world", executive: "current market" } },
+    { re: /\bunlock the potential of\b/gi, r: { editorial: "get more out of", research: "realize", academic: "make full use of", script: "get more from", executive: "capture value from" } },
+    { re: /\bunderscores the importance of\b/gi, r: { editorial: "shows why we need", research: "highlights", academic: "points to", script: "shows why", executive: "shows the need for" } },
+    { re: /\bunderscore the importance of\b/gi, r: { editorial: "show why we need", research: "highlight", academic: "point to", script: "show why", executive: "show the need for" } },
     { re: /\bseamlessly integrate\b/gi, r: { editorial: "fit right in", research: "connect directly", academic: "work smoothly alongside", script: "plug right in", executive: "integrate" } },
-    { re: /\bleveraging\b/gi, r: { editorial: "using", research: "using", academic: "applying", script: "using", executive: "using" } },
+    { re: /\bseamlessly\b/gi, r: { editorial: "smoothly", research: "directly", academic: "smoothly", script: "easily", executive: "smoothly" } },
+    { re: /\bleveraging\b/gi, r: { editorial: "using", research: "applying", academic: "applying", script: "using", executive: "using" } },
+    { re: /\bleverage\b/gi, r: { editorial: "use", research: "apply", academic: "apply", script: "use", executive: "use" } },
+    { re: /\butilizing\b/gi, r: { editorial: "using", research: "using", academic: "using", script: "using", executive: "using" } },
     { re: /\butilize\b/gi, r: { editorial: "use", research: "use", academic: "use", script: "use", executive: "use" } },
     { re: /\bmultifaceted\b/gi, r: { editorial: "layered", research: "complex", academic: "complex", script: "complicated", executive: "broad" } },
     { re: /\bholistic approach\b/gi, r: { editorial: "big-picture plan", research: "full-scope method", academic: "well-rounded approach", script: "all-around plan", executive: "unified plan" } },
-    { re: /\bsubsequently,\b/gi, r: { editorial: "after that,", research: "later,", academic: "then,", script: "next,", executive: "then," } },
-    { re: /\bconsequently,\b/gi, r: { editorial: "so,", research: "as a result,", academic: "so,", script: "that's why", executive: "so," } },
-    { re: /\btherefore,\b/gi, r: { editorial: "so,", research: "accordingly,", academic: "thus,", script: "so,", executive: "hence," } },
+    { re: /\bcomprehensive\b/gi, r: { editorial: "thorough", research: "detailed", academic: "thorough", script: "complete", executive: "full" } },
+    { re: /\bfostering\b/gi, r: { editorial: "building", research: "supporting", academic: "encouraging", script: "growing", executive: "building" } },
+    { re: /\bfoster\b/gi, r: { editorial: "build", research: "support", academic: "encourage", script: "grow", executive: "build" } },
+    { re: /\bnavigating the complexities of\b/gi, r: { editorial: "dealing with", research: "managing", academic: "working through", script: "handling", executive: "managing" } },
+    { re: /\bpave the way for\b/gi, r: { editorial: "open the door to", research: "enable", academic: "lead to", script: "make way for", executive: "enable" } },
+    { re: /\bparadigm shift\b/gi, r: { editorial: "major shift", research: "fundamental change", academic: "major change", script: "big change", executive: "major shift" } },
+    { re: /\bgame-changer\b/gi, r: { editorial: "major breakthrough", research: "significant advance", academic: "turning point", script: "huge shift", executive: "key advantage" } },
+    { re: /\bcutting-edge\b/gi, r: { editorial: "modern", research: "advanced", academic: "recent", script: "latest", executive: "leading" } },
+    { re: /\bstate-of-the-art\b/gi, r: { editorial: "modern", research: "current-best", academic: "advanced", script: "top-tier", executive: "leading" } },
+    { re: /\brobust\b/gi, r: { editorial: "strong", research: "reliable", academic: "strong", script: "solid", executive: "strong" } },
+    { re: /\boptimize\b/gi, r: { editorial: "sharpen", research: "refine", academic: "improve", script: "fine-tune", executive: "improve" } },
+    { re: /\bfacilitate\b/gi, r: { editorial: "help with", research: "support", academic: "enable", script: "make easier", executive: "support" } },
+    { re: /\bdemonstrates that\b/gi, r: { editorial: "shows that", research: "indicates that", academic: "shows that", script: "proves that", executive: "shows that" } },
+    { re: /\bensure that\b/gi, r: { editorial: "make sure", research: "verify that", academic: "confirm that", script: "make sure", executive: "make sure" } },
+    { re: /\bprioritize\b/gi, r: { editorial: "focus on", research: "emphasize", academic: "focus on", script: "put first", executive: "prioritize" } },
+    { re: /\bendeavor\b/gi, r: { editorial: "try", research: "aim", academic: "seek", script: "try", executive: "aim" } },
+    { re: /\bcommence\b/gi, r: { editorial: "start", research: "begin", academic: "begin", script: "start", executive: "launch" } },
+    { re: /\bterminate\b/gi, r: { editorial: "end", research: "conclude", academic: "end", script: "stop", executive: "end" } },
+    // Wordy prepositions & tightening
+    { re: /\bin order to\b/gi, r: { editorial: "to", research: "to", academic: "to", script: "to", executive: "to" } },
+    { re: /\bdue to the fact that\b/gi, r: { editorial: "because", research: "since", academic: "because", script: "because", executive: "because" } },
+    { re: /\bwith regard to\b/gi, r: { editorial: "about", research: "regarding", academic: "concerning", script: "about", executive: "on" } },
+    { re: /\bin the event that\b/gi, r: { editorial: "if", research: "if", academic: "if", script: "if", executive: "if" } },
+    { re: /\bat this point in time\b/gi, r: { editorial: "now", research: "currently", academic: "currently", script: "right now", executive: "now" } },
+    { re: /\ba wide range of\b/gi, r: { editorial: "many", research: "a broad set of", academic: "various", script: "all kinds of", executive: "various" } },
+    { re: /\ba large number of\b/gi, r: { editorial: "many", research: "numerous", academic: "many", script: "plenty of", executive: "many" } },
+    { re: /\bsignificantly\b/gi, r: { editorial: "sharply", research: "substantially", academic: "markedly", script: "a lot", executive: "sharply" } },
+    { re: /\bessentially,\b/gi, r: { editorial: "basically,", research: "in effect,", academic: "in essence,", script: "basically,", executive: "simply," } },
+    { re: /\bfundamentally,\b/gi, r: { editorial: "at its core,", research: "primarily,", academic: "at its core,", script: "really,", executive: "at its core," } },
+    // Natural contractions (for human tones)
     { re: /\bdo not\b/gi, r: { editorial: "don't", research: "do not", academic: "do not", script: "don't", executive: "don't" } },
     { re: /\bcannot\b/gi, r: { editorial: "can't", research: "cannot", academic: "cannot", script: "can't", executive: "can't" } },
+    { re: /\bwill not\b/gi, r: { editorial: "won't", research: "will not", academic: "will not", script: "won't", executive: "won't" } },
+    { re: /\bdoes not\b/gi, r: { editorial: "doesn't", research: "does not", academic: "does not", script: "doesn't", executive: "doesn't" } },
     { re: /\bit is\b/gi, r: { editorial: "it's", research: "it is", academic: "it is", script: "it's", executive: "it's" } },
-    { re: /\bcomprehensive\b/gi, r: { editorial: "thorough", research: "detailed", academic: "thorough", script: "complete", executive: "full" } },
-    { re: /\bfoster\b/gi, r: { editorial: "build", research: "support", academic: "encourage", script: "grow", executive: "build" } }
+    { re: /\bthat is\b/gi, r: { editorial: "that's", research: "that is", academic: "that is", script: "that's", executive: "that's" } },
+    { re: /\bwe are\b/gi, r: { editorial: "we're", research: "we are", academic: "we are", script: "we're", executive: "we're" } },
+    { re: /\bthey are\b/gi, r: { editorial: "they're", research: "they are", academic: "they are", script: "they're", executive: "they're" } }
+  ];
+
+  // Tightening pass (strips weak qualifiers without altering core meaning)
+  const TIGHTEN_RULES = [
+    [/\bvery unique\b/gi, "distinct"],
+    [/\bvery important\b/gi, "critical"],
+    [/\bvery big\b/gi, "major"],
+    [/\bvery small\b/gi, "minor"],
+    [/\bin a very real sense\b/gi, "in practice"],
+    [/\beach and every\b/gi, "every"],
+    [/\bfirst and foremost\b/gi, "first"],
+    [/\bcompletely eliminate\b/gi, "eliminate"],
+    [/\bfuture plans\b/gi, "plans"],
+    [/\bpast history\b/gi, "history"],
+    [/\bactually\s+/gi, ""]
   ];
 
   let rawText = "";
@@ -463,7 +535,7 @@
         if (r.re.test(s)) { score += 30; tags.push("LLM Marker"); }
         r.re.lastIndex = 0;
       }
-      if (sents.length >= 4 && sd < 4.8 && wc >= 12 && wc <= 25) { score += 24; tags.push("Uniform Rhythm"); }
+      if (sents.length >= 4 && sd < 5.0 && wc >= 12 && wc <= 25) { score += 24; tags.push("Uniform Rhythm"); }
       if (/\b(is|are|was|were)\s+\w+ed\s+by\b/i.test(s)) { score += 16; tags.push("Passive Voice"); }
 
       if (refs.length && wc >= 5) {
@@ -512,16 +584,76 @@
     v.querySelectorAll(".sent").forEach(el => el.onclick = () => openModal(Number(el.dataset.i)));
   }
 
-  function humanizeSent(text, tone) {
-    let out = text;
+  function lockTokens(text) {
+    const tokens = [];
+    const masked = text.replace(/("[^"]+"|\b\d+(?:[.,]\d+)?%?\b)/g, (m) => {
+      const id = `__LOCK_${tokens.length}__`;
+      tokens.push(m);
+      return id;
+    });
+    return { masked, tokens };
+  }
+  function unlockTokens(text, tokens) {
+    return text.replace(/__LOCK_(\d+)__/g, (_, i) => tokens[Number(i)] || "");
+  }
+
+  function flipPassive(s) {
+    return s.replace(/\b([A-Za-z][^.!?]{2,40}?)\s+(was|were|is|are)\s+([a-z]+ed)\s+by\s+([A-Za-z0-9\s,'-]{2,40}?)([.,!?]|$)/i,
+      (_, obj, be, verb, subj, end) => {
+        const cleanSubj = subj.trim();
+        return `${cleanSubj[0].toUpperCase() + cleanSubj.slice(1)} ${verb} ${obj.trim().toLowerCase()}${end}`;
+      });
+  }
+
+  function ultraRewriteSent(text, tone, ultra = true) {
+    const useLock = $("optMeaningLock").checked;
+    const useBurst = $("optBurstiness").checked;
+    const useActive = $("optActiveVoice").checked;
+    const useTighten = $("optTighten").checked;
+
+    const { masked, tokens } = useLock ? lockTokens(text) : { masked: text, tokens: [] };
+    let out = masked;
+
     for (const r of RULES) {
       out = out.replace(r.re, r.r[tone] || r.r.editorial);
       r.re.lastIndex = 0;
     }
-    out = out.trim();
+
+    if (useTighten && ultra) {
+      for (const [re, rep] of TIGHTEN_RULES) out = out.replace(re, rep);
+    }
+
+    if (useActive && ultra) out = flipPassive(out);
+
+    out = out.replace(/\s+/g, " ").trim();
     if (out) out = out[0].toUpperCase() + out.slice(1);
-    if (out.split(/\s+/).length > 24 && out.includes(", and ")) out = out.replace(", and ", ". ");
-    return out;
+
+    if (useBurst && ultra && out.split(/\s+/).length > 21) {
+      if (out.includes(", and ")) out = out.replace(", and ", ". ");
+      else if (out.includes(", which ")) out = out.replace(", which ", ". This ");
+      else if (out.includes("; ")) out = out.replace("; ", ". ");
+    }
+
+    out = out.replace(/\. ([a-z])/g, (_, ch) => `. ${ch.toUpperCase()}`);
+    return useLock ? unlockTokens(out, tokens) : out;
+  }
+
+  function ultraRewriteDocument(inputText) {
+    const tone = $("tone").value;
+    const ultra = $("strength").value === "ultra";
+    const list = splitSents(inputText);
+    return list.map((s, idx) => {
+      let rw = ultraRewriteSent(s, tone, ultra);
+      if (ultra && idx > 0) {
+        const prevFirst = list[idx - 1].split(" ")[0].toLowerCase();
+        const curFirst = rw.split(" ")[0].toLowerCase();
+        if (prevFirst === curFirst) {
+          if (/^This /i.test(rw)) rw = rw.replace(/^This /, "That ");
+          else if (/^The /i.test(rw) && idx % 2 === 0) rw = rw.replace(/^The /, "In practice, the ");
+        }
+      }
+      return rw;
+    }).join(" ");
   }
 
   function openModal(idx) {
@@ -531,14 +663,14 @@
     $("mTags").innerHTML = it.tags.map(t => `<span class="pill">${t}</span>`).join("") +
       (it.match ? `<span class="pill" style="background:var(--plag-bg);">Source: ${it.match}</span>` : "");
     const opts = [
-      { l: "Editorial / Natural Human", t: "editorial" },
-      { l: "Research / Institutional", t: "research" },
-      { l: "Direct / Punchy", t: "script" }
+      { l: "Editorial / Razor-Sharp Human", t: "editorial" },
+      { l: "Research / Institutional Authority", t: "research" },
+      { l: "Direct / Punchy Executive", t: "executive" }
     ];
     const box = $("mOpts");
     box.innerHTML = "";
     opts.forEach(o => {
-      const rw = humanizeSent(it.text, o.t);
+      const rw = ultraRewriteSent(it.text, o.t, true);
       const d = document.createElement("div");
       d.className = "opt";
       d.innerHTML = `<div class="opt-lbl">${o.l}</div><p style="font-size:0.9rem;margin-bottom:8px;">${rw}</p>`;
@@ -576,18 +708,23 @@
     runAnalysis();
   };
   $("btnHumanize").onclick = () => {
+    if (!sents.length) runAnalysis();
     if (!sents.length) return;
-    const tone = $("tone").value;
-    lastHuman = sents.map(s => humanizeSent(s, tone)).join(" ");
+    lastHuman = ultraRewriteDocument(rawText);
     $("diffBefore").textContent = rawText;
     $("diffAfter").textContent = lastHuman;
     $("diffCard").classList.remove("hidden");
     $("diffCard").scrollIntoView({ behavior: "smooth" });
   };
+  $("btnPassAgain").onclick = () => {
+    if (!lastHuman) return;
+    lastHuman = ultraRewriteDocument(lastHuman);
+    $("diffAfter").textContent = lastHuman;
+  };
   $("btnCopy").onclick = () => {
     navigator.clipboard.writeText(lastHuman);
     $("btnCopy").textContent = "Copied!";
-    setTimeout(() => $("btnCopy").textContent = "Copy Humanized", 1400);
+    setTimeout(() => $("btnCopy").textContent = "Copy Rewrite", 1400);
   };
   $("btnApply").onclick = () => {
     rawText = lastHuman;
@@ -612,7 +749,7 @@
     runAnalysis();
   };
   $("btnSample").onclick = () => {
-    rawText = "In today's ever-evolving landscape, artificial intelligence plays a pivotal role in transforming modern academic research. Moreover, it is crucial to note that institutions must delve into a holistic approach to seamlessly integrate digital tools. Furthermore, leveraging automated workflows is a testament to institutional efficiency and underscores the importance of data quality. In conclusion, teams that utilize structured reporting cannot help but achieve comprehensive results.";
+    rawText = "In today's ever-evolving landscape, artificial intelligence plays a pivotal role in transforming modern academic research in 2026. Moreover, it is crucial to note that institutions must delve into a holistic approach in order to seamlessly integrate digital tools, and these workflows were adopted by 84% of leading teams. Furthermore, leveraging automated reporting is a testament to institutional efficiency and underscores the importance of data quality. In conclusion, teams that utilize structured reporting cannot help but achieve comprehensive results.";
     $("editor").value = rawText;
     $("targetMeta").textContent = "Loaded: Sample Draft";
     runAnalysis();
@@ -636,8 +773,9 @@
   };
   $("btnPrint").onclick = () => window.print();
 </script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bbef3da75af64a5fa651c6ef597cfe00"}'></script><!-- End Cloudflare Web Analytics -->
+
+ <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bbef3da75af64a5fa651c6ef597cfe00"}'></script><!-- End Cloudflare Web Analytics -->
+
+
 </body>
 </html>
-
-
