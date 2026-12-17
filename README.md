@@ -17,4 +17,4 @@ A fast, offline-first **Plagiarism Similarity & AI Writing Integrity Checker** b
 5. Click any highlighted sentence to rewrite it, or export your report.
 
 ## Author
-Created by **Bisheswar Bag** (Bisheswar SDE).
+Created by **Bisheswar Bag** (Bisheswar SDE - I) Intellipaat.
