@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriDraft Studio — Offline Plagiarism & AI Integrity Checker</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ai-bg: #e0f2fe;
+      --ai-border: #0284c7;
+      --plag-bg: #fee2e2;
+      --plag-border: #dc2626;
+      --both-bg: #fef3c7;
+      --both-border: #d97706;
+      --human-bg: #dcfce7;
+      --human-border: #16a34a;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --ai-bg: rgba(2, 132, 199, 0.25);
+      --plag-bg: rgba(220, 38, 38, 0.25);
+      --both-bg: rgba(217, 119, 6, 0.25);
+      --human-bg: rgba(22, 163, 74, 0.25);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+    .brand-badge {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff; width: 32px; height: 32px; border-radius: 8px;
+      display: grid; place-items: center; font-size: 0.95rem; font-weight: 800;
+    }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, select, .btn {
+      font: inherit; font-size: 0.85rem; font-weight: 600;
+      padding: 8px 13px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: var(--surface-2); }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); }
+    button.success { background: #16a34a; color: #fff; border-color: #16a34a; }
+    button.success:hover { background: #15803d; }
+
+    .container {
+      max-width: 1400px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 0.95rem; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--surface-2);
+      transition: border-color 0.2s;
+      margin-bottom: 12px;
+    }
+    .dropzone:hover { border-color: var(--primary); }
+    .dropzone p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .dropzone input { display: none; }
+
+    .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .score-box {
+      padding: 12px; border-radius: 10px; text-align: center;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .score-val { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+    .score-lbl { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+    .val-ai { color: #0284c7; }
+    .val-plag { color: #dc2626; }
+    .val-human { color: #16a34a; }
+
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .toolbar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .viewer {
+      min-height: 360px;
+      max-height: 68vh;
+      overflow-y: auto;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 0.96rem;
+      line-height: 1.75;
+    }
+    textarea#rawInput {
+      width: 100%; min-height: 220px; padding: 14px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      font: inherit; font-size: 0.92rem; line-height: 1.6; resize: vertical;
+    }
+    .sent {
+      padding: 2px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    .sent:hover { filter: brightness(0.95); }
+    .sent-ai { background: var(--ai-bg); border-bottom: 2px solid var(--ai-border); }
+    .sent-plag { background: var(--plag-bg); border-bottom: 2px solid var(--plag-border); }
+    .sent-both { background: var(--both-bg); border-bottom: 2px solid var(--both-border); }
+    .sent-human { background: transparent; }
+
+    .source-list { list-style: none; font-size: 0.82rem; }
+    .source-list li {
+      padding: 8px; border-radius: 8px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    @media (max-width: 760px) { .diff-grid { grid-template-columns: 1fr; } }
+    .diff-pane {
+      padding: 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); font-size: 0.9rem; line-height: 1.65; white-space: pre-wrap;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; place-items: center; z-index: 100; padding: 16px;
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; max-width: 680px; width: 100%; padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25); max-height: 85vh; overflow-y: auto;
+    }
+    .opt-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      margin-top: 10px; background: var(--surface-2);
+    }
+    .opt-card header {
+      position: static; padding: 0 0 6px; border: none; background: transparent;
+      font-size: 0.8rem; font-weight: 700; color: var(--primary);
+    }
+    .hidden { display: none !important; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; background: var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">V</div>
+    <div>VeriDraft Studio <span style="font-weight:400;font-size:0.8rem;color:var(--muted);">Offline · No Login</span></div>
+  </div>
+  <div class="header-actions">
+    <button id="btnSample">Load Sample</button>
+    <button id="btnDocxClean">Export .DOC (Clean)</button>
+    <button id="btnDocxReport">Export .DOC (Report)</button>
+    <button id="btnCsv">Export CSV</button>
+    <button id="btnPrint">Print / PDF</button>
+    <button id="btnTheme">Dark Mode</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Left Sidebar -->
+  <aside>
+    <div class="card">
+      <h2>1. Target Document</h2>
+      <label class="dropzone" for="targetFile">
+        <strong>Upload Target File</strong>
+        <p>PDF, .DOCX, or .TXT (100% local)</p>
+        <input type="file" id="targetFile" accept=".pdf,.docx,.txt" />
+      </label>
+      <div id="targetInfo" style="font-size:0.8rem;color:var(--muted);">No file loaded yet. Paste text on the right or upload a file.</div>
+    </div>
+
+    <div class="card">
+      <h2>2. Reference Repository</h2>
+      <label class="dropzone" for="refFiles">
+        <strong>Add Reference PDFs / TXT</strong>
+        <p>Optional: compare for plagiarism</p>
+        <input type="file" id="refFiles" accept=".pdf,.docx,.txt" multiple />
+      </label>
+      <ul class="source-list" id="sourceList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Integrity Scores</h2>
+      <div class="score-grid">
+        <div class="score-box">
+          <div class="score-val val-ai" id="scoreAi">0%</div>
+          <div class="score-lbl">AI Indicator Score</div>
+        </div>
+        <div class="score-box">
+          <div class="score-val val-plag" id="scorePlag">0%</div>
+          <div class="score-lbl">Plagiarism / Match</div>
+        </div>
+      </div>
+      <div class="score-box" style="margin-bottom:10px;">
+        <div class="score-val val-human" id="scoreHuman">100%</div>
+        <div class="score-lbl">Estimated Human Originality</div>
+      </div>
+      <div id="statsMeta" style="font-size:0.78rem;color:var(--muted);">
+        Words: 0 | Sentences: 0 | Burstiness (σ): 0.0
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main>
+    <div class="card">
+      <div class="toolbar">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="primary" id="btnAnalyze">Analyze Document</button>
+          <button id="btnToggleEdit">Edit / Paste Text</button>
+          <select id="toneSelect" title="Rewrite Tone Preset">
+            <option value="research">Tone: Research / Institutional Report</option>
+            <option value="editorial">Tone: Editorial / Commentary</option>
+            <option value="academic">Tone: Academic (Humanized)</option>
+            <option value="script">Tone: Crisp Script / Direct</option>
+            <option value="executive">Tone: Concise / Executive</option>
+          </select>
+          <button class="success" id="btnHumanizeAll">Humanize Entire Document</button>
+        </div>
+        <div class="pill" id="modeBadge">Analysis View</div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:var(--ai-border);"></i> AI Indicator (Click to rewrite)</span>
+        <span><i class="dot" style="background:var(--plag-border);"></i> Plagiarism Match</span>
+        <span><i class="dot" style="background:var(--both-border);"></i> Both AI + Match</span>
+      </div>
+
+      <textarea id="rawInput" class="hidden" placeholder="Paste your draft here or upload a PDF/DOCX/TXT file..."></textarea>
+      <div id="viewer" class="viewer">
+        <p style="color:var(--muted);">Upload a file, paste text using <strong>Edit / Paste Text</strong>, or click <strong>Load Sample</strong> in the header to begin.</p>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Diff Panel -->
+    <div class="card hidden" id="diffCard">
+      <h2>
+        Before vs. After (Humanized Output)
+        <span style="display:flex;gap:6px;">
+          <button id="btnCopyHuman">Copy Humanized</button>
+          <button class="primary" id="btnApplyHuman">Apply to Editor & Re-Scan</button>
+        </span>
+      </h2>
+      <div class="diff-grid">
+        <div>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:6px;">ORIGINAL</div>
+          <div class="diff-pane" id="diffBefore"></div>
+        </div>
+        <div>
+          <div style="font-size:0.78rem;font-weight:700;color:#16a34a;margin-bottom:6px;">HUMANIZED (DE-AI & REWRITTEN)</div>
+          <div class="diff-pane" id="diffAfter"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Inline 3-Option Rewrite Modal -->
+<div class="modal-backdrop" id="rewriteModal">
+  <div class="modal">
+    <h2 style="margin-bottom:6px;">Rewrite Sentence</h2>
+    <p id="modalOrig" style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;"></p>
+    <div id="modalReasons" style="margin-bottom:10px;"></div>
+    <div id="modalOptions"></div>
+    <div style="text-align:right;margin-top:14px;">
+      <button id="btnCloseModal">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+
+  // ---- AI Phrase & Human Replacement Dictionary ----
+  const AI_RULES = [
+    { re: /\bit is crucial to note that\b/gi, rep: { research: "notably,", editorial: "worth pointing out:", academic: "importantly,", script: "here is the key point:", executive: "key note:" } },
+    { re: /\bit is important to note that\b/gi, rep: { research: "data indicates", editorial: "keep in mind,", academic: "notably,", script: "remember,", executive: "note:" } },
+    { re: /\bmoreover,\b/gi, rep: { research: "additionally,", editorial: "better yet,", academic: "further,", script: "on top of that,", executive: "also," } },
+    { re: /\bfurthermore,\b/gi, rep: { research: "beyond this,", editorial: "plus,", academic: "in addition,", script: "what's more,", executive: "also," } },
+    { re: /\bdelve into\b/gi, rep: { research: "examine", editorial: "dig into", academic: "analyze", script: "break down", executive: "review" } },
+    { re: /\bin conclusion,\b/gi, rep: { research: "overall,", editorial: "bottom line:", academic: "taken together,", script: "so here is where this lands:", executive: "summary:" } },
+    { re: /\bin summary,\b/gi, rep: { research: "to summarize,", editorial: "in short,", academic: "overall,", script: "put simply,", executive: "briefly," } },
+    { re: /\bplays a pivotal role in\b/gi, rep: { research: "directly drives", editorial: "shapes", academic: "is central to", script: "is huge for", executive: "drives" } },
+    { re: /\ba testament to\b/gi, rep: { research: "clear evidence of", editorial: "proof of", academic: "an indicator of", script: "proof that", executive: "evidence of" } },
+    { re: /\btapestry of\b/gi, rep: { research: "range of", editorial: "mix of", academic: "set of", script: "mix of", executive: "portfolio of" } },
+    { re: /\bunlock the potential of\b/gi, rep: { research: "realize", editorial: "tap into", academic: "leverage", script: "get more out of", executive: "leverage" } },
+    { re: /\bunderscores the importance of\b/gi, rep: { research: "highlights", editorial: "shows why we need", academic: "emphasizes", script: "proves why", executive: "shows the need for" } },
+    { re: /\bever-evolving landscape\b/gi, rep: { research: "changing field", editorial: "fast-moving space", academic: "shifting context", script: "changing world", executive: "current market" } },
+    { re: /\bseamlessly integrate\b/gi, rep: { research: "connect directly", editorial: "fit right in", academic: "combine smoothly", script: "plug right in", executive: "integrate" } },
+    { re: /\bleveraging\b/gi, rep: { research: "using", editorial: "using", academic: "applying", script: "using", executive: "using" } },
+    { re: /\butilize\b/gi, rep: { research: "use", editorial: "use", academic: "use", script: "use", executive: "use" } },
+    { re: /\bmultifaceted\b/gi, rep: { research: "complex", editorial: "layered", academic: "complex", script: "complex", executive: "broad" } },
+    { re: /\bholistic approach\b/gi, rep: { research: "full-scope approach", editorial: "big-picture plan", academic: "comprehensive method", script: "all-around approach", executive: "integrated plan" } },
+    { re: /\bsubsequently,\b/gi, rep: { research: "later,", editorial: "after that,", academic: "then,", script: "next,", executive: "then," } },
+    { re: /\bconsequently,\b/gi, rep: { research: "as a result,", editorial: "so,", academic: "therefore,", script: "so,", executive: "so," } },
+    { re: /\btherefore,\b/gi, rep: { research: "accordingly,", editorial: "so,", academic: "thus,", script: "that's why", executive: "hence," } }
+  ];
+
+  // ---- State ----
+  let currentText = "";
+  let sentences = [];
+  let analysis = [];
+  let refDocs = []; // { name, text, shingles: Set }
+  let editMode = false;
+  let activeSentIdx = -1;
+  let lastHumanized = "";
+
+  // ---- DOM Helpers ----
+  const $ = (id) => document.getElementById(id);
+
+  function splitSentences(text) {
+    return (text.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?\n]+(?:\n|$)/g) || [])
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+  }
+
+  function makeShingles(text, k = 5) {
+    const words = text.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(Boolean);
+    const set = new Set();
+    for (let i = 0; i <= words.length - k; i++) {
+      set.add(words.slice(i, i + k).join(" "));
+    }
+    return set;
+  }
+
+  // ---- File Extractors ----
+  async function extractText(file) {
+    const ext = file.name.split(".").pop().toLowerCase();
+    if (ext === "txt") return await file.text();
+    if (ext === "docx" && window.mammoth) {
+      const buf = await file.arrayBuffer();
+      const res = await mammoth.extractRawText({ arrayBuffer: buf });
+      return res.value;
+    }
+    if (ext === "pdf" && window.pdfjsLib) {
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      let pages = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const items = content.items
+          .filter(it => it.str.trim().length > 0)
+          .sort((a, b) => Math.abs(b.transform[5] - a.transform[5]) > 4 ? b.transform[5] - a.transform[5] : a.transform[4] - b.transform[4]);
+        let lines = [], curY = null, curLine = "";
+        for (const it of items) {
+          const y = Math.round(it.transform[5]);
+          if (curY !== null && Math.abs(y - curY) > 10) {
+            lines.push(curLine.trim());
+            curLine = "";
+          }
+          curLine += (curLine ? " " : "") + it.str.trim();
+          curY = y;
+        }
+        if (curLine.trim()) lines.push(curLine.trim());
+        pages.push(lines.filter(l => !/^page\s+\d+(\s+of\s+\d+)?$/i.test(l) && !/^\d+$/.test(l)).join("\n"));
+      }
+      return pages.join("\n\n");
+    }
+    return await file.text();
+  }
+
+  // ---- Analysis Engine ----
+  function analyzeText() {
+    currentText = editMode ? $("rawInput").value : (currentText || $("rawInput").value);
+    sentences = splitSentences(currentText);
+    const lengths = sentences.map(s => s.split(/\s+/).length);
+    const mean = lengths.length ? lengths.reduce((a, b) => a + b, 0) / lengths.length : 0;
+    const variance = lengths.length ? lengths.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / lengths.length : 0;
+    const stdDev = Math.sqrt(variance);
+
+    let aiFlagCount = 0;
+    let plagFlagCount = 0;
+    const sourceHits = {};
+
+    analysis = sentences.map((s, idx) => {
+      const reasons = [];
+      let aiScore = 0;
+      const wc = s.split(/\s+/).length;
+
+      // Cliché / transition check
+      for (const rule of AI_RULES) {
+        if (rule.re.test(s)) {
+          aiScore += 32;
+          reasons.push(`AI marker: ${rule.re.source.replace(/\\b/g, "")}`);
+        }
+        rule.re.lastIndex = 0;
+      }
+
+      // Uniformity check (burstiness)
+      if (sentences.length >= 4 && stdDev < 4.5 && wc >= 12 && wc <= 26) {
+        aiScore += 22;
+        reasons.push("Uniform AI-like sentence length");
+      }
+
+      // Passive phrasing hint
+      if (/\b(is|are|was|were)\s+\w+ed\s+by\b/i.test(s)) {
+        aiScore += 15;
+        reasons.push("Passive phrasing");
+      }
+
+      // Plagiarism check against local repository
+      let matchedSource = null;
+      if (refDocs.length > 0 && wc >= 5) {
+        const sShingles = makeShingles(s, 5);
+        for (const doc of refDocs) {
+          let hits = 0;
+          for (const sh of sShingles) if (doc.shingles.has(sh)) hits++;
+          if (hits > 0 && sShingles.size > 0 && hits / sShingles.size >= 0.25) {
+            matchedSource = doc.name;
+            sourceHits[doc.name] = (sourceHits[doc.name] || 0) + 1;
+            break;
+          }
+        }
+      }
+
+      const isAi = aiScore >= 25;
+      const isPlag = !!matchedSource;
+      if (isAi) aiFlagCount++;
+      if (isPlag) plagFlagCount++;
+
+      return { text: s, isAi, isPlag, matchedSource, aiScore: Math.min(aiScore, 99), reasons };
+    });
+
+    const total = Math.max(sentences.length, 1);
+    const aiPct = sentences.length ? Math.round((aiFlagCount / total) * 100) : 0;
+    const plagPct = sentences.length ? Math.round((plagFlagCount / total) * 100) : 0;
+    const bothPct = sentences.length ? Math.round((analysis.filter(a => a.isAi || a.isPlag).length / total) * 100) : 0;
+
+    $("scoreAi").textContent = `${aiPct}%`;
+    $("scorePlag").textContent = `${plagPct}%`;
+    $("scoreHuman").textContent = `${Math.max(0, 100 - bothPct)}%`;
+    const totalWords = currentText.trim() ? currentText.trim().split(/\s+/).length : 0;
+    $("statsMeta").textContent = `Words: ${totalWords} | Sentences: ${sentences.length} | Burstiness (σ): ${stdDev.toFixed(1)}`;
+
+    renderSources(sourceHits);
+    renderViewer();
+  }
+
+  function renderSources(hits) {
+    const ul = $("sourceList");
+    ul.innerHTML = "";
+    if (!refDocs.length) {
+      ul.innerHTML = `<li style="color:var(--muted);">No reference docs added.</li>`;
+      return;
+    }
+    refDocs.forEach(d => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${d.name}</span><span class="pill">${hits[d.name] || 0} hits</span>`;
+      ul.appendChild(li);
+    });
+  }
+
+  function renderViewer() {
+    const v = $("viewer");
+    if (!analysis.length) {
+      v.innerHTML = `<p style="color:var(--muted);">No text to display yet.</p>`;
+      return;
+    }
+    v.innerHTML = analysis.map((a, i) => {
+      const cls = a.isAi && a.isPlag ? "sent-both" : a.isPlag ? "sent-plag" : a.isAi ? "sent-ai" : "sent-human";
+      const safe = a.text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      return `<span class="sent ${cls}" data-idx="${i}" title="Click to rewrite">${safe}</span> `;
+    }).join("");
+
+    v.querySelectorAll(".sent").forEach(el => {
+      el.addEventListener("click", () => openRewriteModal(Number(el.dataset.idx)));
+    });
+  }
+
+  // ---- Rewrite & Humanizer Engine ----
+  function humanizeSentence(text, tone = "research") {
+    let out = text;
+    for (const rule of AI_RULES) {
+      const replacement = rule.rep[tone] || rule.rep.research;
+      out = out.replace(rule.re, replacement);
+      rule.re.lastIndex = 0;
+    }
+    // Capitalize first letter cleanly
+    out = out.trim();
+    if (out.length > 0) out = out[0].toUpperCase() + out.slice(1);
+    // Light burstiness polish: break overly long ", and " clauses into punchier sentences
+    if (out.split(/\s+/).length > 26 && out.includes(", and ")) {
+      out = out.replace(", and ", ". ");
+    }
+    return out;
+  }
+
+  function openRewriteModal(idx) {
+    activeSentIdx = idx;
+    const item = analysis[idx];
+    if (!item) return;
+    $("modalOrig").textContent = `"${item.text}"`;
+    $("modalReasons").innerHTML = item.reasons.map(r => `<span class="pill" style="margin-right:4px;">${r}</span>`).join("") +
+      (item.matchedSource ? `<span class="pill" style="background:var(--plag-bg);">Matched: ${item.matchedSource}</span>` : "");
+
+    const presets = [
+      { label: "Natural / Conversational", tone: "script" },
+      { label: "Premium Academic / Research", tone: "research" },
+      { label: "Concise / Executive", tone: "executive" }
+    ];
+    const container = $("modalOptions");
+    container.innerHTML = "";
+    presets.forEach(p => {
+      const rewritten = humanizeSentence(item.text, p.tone);
+      const card = document.createElement("div");
+      card.className = "opt-card";
+      card.innerHTML = `<header>${p.label}</header><p style="font-size:0.9rem;margin-bottom:8px;">${rewritten}</p>`;
+      const btn = document.createElement("button");
+      btn.className = "primary";
+      btn.textContent = "Swap & Re-Scan";
+      btn.onclick = () => {
+        sentences[idx] = rewritten;
+        currentText = sentences.join(" ");
+        $("rawInput").value = currentText;
+        $("rewriteModal").style.display = "none";
+        analyzeText();
+      };
+      card.appendChild(btn);
+      container.appendChild(card);
+    });
+    $("rewriteModal").style.display = "grid";
+  }
+
+  // ---- Events ----
+  $("btnTheme").onclick = () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+    $("btnTheme").textContent = isDark ? "Dark Mode" : "Light Mode";
+  };
+
+  $("btnToggleEdit").onclick = () => {
+    editMode = !editMode;
+    $("rawInput").classList.toggle("hidden", !editMode);
+    $("viewer").classList.toggle("hidden", editMode);
+    $("btnToggleEdit").textContent = editMode ? "View Highlights" : "Edit / Paste Text";
+    $("modeBadge").textContent = editMode ? "Edit Mode" : "Analysis View";
+    if (editMode) $("rawInput").value = currentText;
+    else analyzeText();
+  };
+
+  $("btnAnalyze").onclick = () => {
+    if (editMode) {
+      editMode = false;
+      $("rawInput").classList.add("hidden");
+      $("viewer").classList.remove("hidden");
+      $("btnToggleEdit").textContent = "Edit / Paste Text";
+      $("modeBadge").textContent = "Analysis View";
+    }
+    analyzeText();
+  };
+
+  $("btnHumanizeAll").onclick = () => {
+    if (!sentences.length) return;
+    const tone = $("toneSelect").value;
+    lastHumanized = sentences.map(s => humanizeSentence(s, tone)).join(" ");
+    $("diffBefore").textContent = currentText;
+    $("diffAfter").textContent = lastHumanized;
+    $("diffCard").classList.remove("hidden");
+    $("diffCard").scrollIntoView({ behavior: "smooth" });
+  };
+
+  $("btnCopyHuman").onclick = () => {
+    navigator.clipboard.writeText(lastHumanized);
+    $("btnCopyHuman").textContent = "Copied!";
+    setTimeout(() => $("btnCopyHuman").textContent = "Copy Humanized", 1500);
+  };
+
+  $("btnApplyHuman").onclick = () => {
+    currentText = lastHumanized;
+    $("rawInput").value = currentText;
+    $("diffCard").classList.add("hidden");
+    analyzeText();
+  };
+
+  $("btnCloseModal").onclick = () => $("rewriteModal").style.display = "none";
+
+  $("targetFile").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    $("targetInfo").textContent = `Loaded: ${file.name}`;
+    currentText = await extractText(file);
+    $("rawInput").value = currentText;
+    analyzeText();
+  };
+
+  $("refFiles").onchange = async (e) => {
+    for (const file of e.target.files) {
+      const txt = await extractText(file);
+      refDocs.push({ name: file.name, text: txt, shingles: makeShingles(txt, 5) });
+    }
+    analyzeText();
+  };
+
+  $("btnSample").onclick = () => {
+    currentText = `In today's ever-evolving landscape, artificial intelligence plays a pivotal role in transforming modern academic research. Moreover, it is crucial to note that institutions must delve into a holistic approach to seamlessly integrate digital tools. Furthermore, leveraging automated workflows is a testament to institutional efficiency and underscores the importance of data quality. In conclusion, teams that utilize structured reporting achieve better outcomes.`;
+    $("rawInput").value = currentText;
+    $("targetInfo").textContent = "Loaded: Sample Draft (Demo)";
+    analyzeText();
+  };
+
+  // ---- Exports ----
+  function downloadBlob(content, filename, type) {
+    const blob = new Blob([content], { type });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  $("btnCsv").onclick = () => {
+    const rows = [["Sentence #", "AI Flag", "Plagiarism Flag", "Matched Source", "Text"]];
+    analysis.forEach((a, i) => rows.push([i + 1, a.isAi ? "YES" : "NO", a.isPlag ? "YES" : "NO", a.matchedSource || "", `"${a.text.replace(/"/g, '""')}"`]));
+    downloadBlob(rows.map(r => r.join(",")).join("\n"), "veridraft_report.csv", "text/csv");
+  };
+
+  $("btnDocxClean").onclick = () => {
+    const html = `<html><body><p>${(lastHumanized || currentText).replace(/\n/g, "</p><p>")}</p></body></html>`;
+    downloadBlob(html, "veridraft_clean.doc", "application/msword");
+  };
+
+  $("btnDocxReport").onclick = () => {
+    const body = analysis.map(a => {
+      const bg = a.isAi && a.isPlag ? "#fef3c7" : a.isPlag ? "#fee2e2" : a.isAi ? "#e0f2fe" : "transparent";
+      return `<span style="background:${bg};">${a.text}</span>`;
+    }).join(" ");
+    const html = `<html><body><h1>VeriDraft Studio Integrity Report</h1>
+      <p><b>AI Score:</b> ${$("scoreAi").textContent} | <b>Plagiarism:</b> ${$("scorePlag").textContent} | <b>Human Originality:</b> ${$("scoreHuman").textContent}</p>
+      <hr><p>${body}</p></body></html>`;
+    downloadBlob(html, "veridraft_report.doc", "application/msword");
+  };
+
+  $("btnPrint").onclick = () => window.print();
+</script>
+</body>
+</html>
